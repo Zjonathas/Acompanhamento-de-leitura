@@ -1,23 +1,22 @@
-const sessao1 = 30;
-const sessao2 = 0;
-const sessao3 = 10;
-const sessao4 = 30;
-const sessao5 = 30;
-const sessao6 = 30;
+interface Sessao {
+  id: number;
+  data: string;
+  paginas: number;
+}
 
 const metaPorSessao = 30;
 let sessoes = [
-  { id: 1, data: "05/10/2026", paginas: sessao1 },
-  { id: 2, data: "06/10/2026", paginas: sessao2 },
-  { id: 3, data: "10/10/2026", paginas: sessao3 },
-  { id: 4, data: "14/10/2026", paginas: sessao4 },
-  { id: 5, data: "15/10/2026", paginas: sessao5 },
-  { id: 6, data: "20/10/2026", paginas: sessao6 },
+  { id: 1, data: "05/10/2026", paginas: 30 },
+  { id: 2, data: "06/10/2026", paginas: 20 },
+  { id: 3, data: "10/10/2026", paginas: 10 },
+  { id: 4, data: "14/10/2026", paginas: 15 },
+  { id: 5, data: "15/10/2026", paginas: 16 },
+  { id: 6, data: "20/10/2026", paginas: 24 },
 ];
 
 const paginasLidas = sessoes.map(sessao => sessao.paginas);
 
-function calcularTotalPaginas(listadeSessoes){
+function calcularTotalPaginas(listadeSessoes: Sessao[]): number{
   let soma = 0;
   if (!listadeSessoes || listadeSessoes.length === 0){
     return soma;
@@ -28,7 +27,7 @@ function calcularTotalPaginas(listadeSessoes){
   return soma;
 }
 
-function calcularMediaPaginas(total, quantidade){
+function calcularMediaPaginas(total: number, quantidade: number): number{
   if (!total || !quantidade || quantidade === 0){
     return 0;
   }
@@ -38,7 +37,7 @@ function calcularMediaPaginas(total, quantidade){
   }
 }
 
-function calcularClassificacao(){
+function calcularClassificacao(): string{
   const media = calcularMediaPaginas(calcularTotalPaginas(sessoes), sessoes.length);
 
   if (!media || isNaN(media) || media === 0) {
@@ -60,7 +59,7 @@ function calcularClassificacao(){
   }
 }
 
-function verificarMeta(paginas, meta){
+function verificarMeta(paginas: number, meta: number): string{
   if (paginas == 0  || paginas == null || paginas == undefined){
     return "Nenhuma leitura realizada";
   }
@@ -73,7 +72,7 @@ function verificarMeta(paginas, meta){
   }
 }
 
-function contarSessoesAtingiramMeta(listadeSessoes, meta){
+function contarSessoesAtingiramMeta(listadeSessoes: Sessao[], meta: number): number{
   let contador = 0;
   if (!listadeSessoes || listadeSessoes.length === 0){
     return contador;
@@ -92,15 +91,15 @@ const mediaPaginas = document.getElementById("media-paginas");
 const classificacao = document.getElementById("classificacao");
 const metaSessao = document.getElementById("sessoes-atingiram-meta");
 
-function validarElementosResultados(elemento){
-  if (!elemento || elemento === undefined){
+function validarElementosResultados(elemento: HTMLElement | null): elemento is HTMLElement{
+  if (!elemento){
     console.error("Elementos não encontrados");
     return false;
   }
   return true;
 }
 
-function criarResultados(){
+function criarResultados(): void{
 
   const total = calcularTotalPaginas(sessoes);
   const mediaTotal = calcularMediaPaginas(total, sessoes.length);
@@ -122,7 +121,9 @@ function criarResultados(){
 
 criarResultados();
 
-function criarCardsSessoes(listadeSessoes){
+function criarCardsSessoes(listadeSessoes: Sessao[]){
+  if (!containerCards) return;
+  
   containerCards.innerHTML = "";
 
   if(!listadeSessoes || listadeSessoes.length === 0){
