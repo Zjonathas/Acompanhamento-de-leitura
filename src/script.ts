@@ -2,16 +2,17 @@ interface Sessao {
   id: number;
   data: string;
   paginas: number;
+  observacao?: string;
 }
 
 const metaPorSessao = 30;
-let sessoes = [
-  { id: 1, data: "05/10/2026", paginas: 30 },
-  { id: 2, data: "06/10/2026", paginas: 20 },
-  { id: 3, data: "10/10/2026", paginas: 10 },
-  { id: 4, data: "14/10/2026", paginas: 15 },
-  { id: 5, data: "15/10/2026", paginas: 16 },
-  { id: 6, data: "20/10/2026", paginas: 24 },
+let sessoes: Sessao[] = [
+  {id:1, data: "30/11/2026", paginas:10},
+  {id:2, data: "02/12/2026", paginas:10},
+  {id:2, data: "05/12/2026", paginas:20},
+  {id:2, data: "10/12/2026", paginas:30},
+  {id:2, data: "11/12/2026", paginas:15},
+  {id:2, data: "13/12/2026", paginas:0},
 ];
 
 const paginasLidas = sessoes.map(sessao => sessao.paginas);
@@ -124,11 +125,14 @@ criarResultados();
 function criarCardsSessoes(listadeSessoes: Sessao[]){
   if (!containerCards) return;
   
-  containerCards.innerHTML = "";
+  containerCards.replaceChildren();
 
   if(!listadeSessoes || listadeSessoes.length === 0){
-    containerCards.innerHTML = `<p class="col-span-full text-slate-500 text-center">
-    Nenhuma sessão registrada</p>`;
+    
+    let semResultado = document.createElement("p");
+    semResultado.className = "col-span-full text-slate-500 text-center";
+    semResultado.textContent = "Nenhuma sessão registrada";
+    containerCards.appendChild(semResultado);
     return;
   }
   
