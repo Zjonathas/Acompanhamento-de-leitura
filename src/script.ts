@@ -1,35 +1,43 @@
-interface Sessao {
-  id: number;
+interface SessaoLeitura {
+  readonly id: number;
   data: string;
   paginas: number;
   observacao?: string;
 }
 
 const metaPorSessao = 30;
-let sessoes: Sessao[] = [
-  {id:1, data: "30/11/2026", paginas:10},
-  {id:2, data: "02/12/2026", paginas:10},
-  {id:2, data: "05/12/2026", paginas:20},
-  {id:2, data: "10/12/2026", paginas:30},
-  {id:2, data: "11/12/2026", paginas:15},
-  {id:2, data: "13/12/2026", paginas:0},
+let sessoes: SessaoLeitura[] = [
+  { id: 1, data: "30/11/2026", paginas: 10 },
+  { id: 2, data: "02/12/2026", paginas: 10 },
+  { id: 2, data: "05/12/2026", paginas: 20 },
+  { id: 2, data: "10/12/2026", paginas: 30 },
+  { id: 2, data: "11/12/2026", paginas: 15 },
+  { id: 2, data: "13/12/2026", paginas: 0 },
 ];
 
+const metaGeral = metaPorSessao * sessoes.length;
 const paginasLidas = sessoes.map(sessao => sessao.paginas);
 
-function calcularTotalPaginas(listadeSessoes: Sessao[]): number{
+function calcularPaginasFaltantes(totalLido: number, metaTotal: number): number {
+  const diferenca = metaTotal - totalLido;
+  return Math.max(0, diferenca);
+}
+
+
+
+function calcularTotalPaginas(listadeSessoes: SessaoLeitura[]): number {
   let soma = 0;
-  if (!listadeSessoes || listadeSessoes.length === 0){
+  if (!listadeSessoes || listadeSessoes.length === 0) {
     return soma;
   }
-  for (let i = 0; i < listadeSessoes.length; i++){
+  for (let i = 0; i < listadeSessoes.length; i++) {
     soma += listadeSessoes[i].paginas;
   }
   return soma;
 }
 
-function calcularMediaPaginas(total: number, quantidade: number): number{
-  if (!total || !quantidade || quantidade === 0){
+function calcularMediaPaginas(total: number, quantidade: number): number {
+  if (!total || !quantidade || quantidade === 0) {
     return 0;
   }
   else {
@@ -38,7 +46,14 @@ function calcularMediaPaginas(total: number, quantidade: number): number{
   }
 }
 
-function calcularClassificacao(): string{
+type ClassificaRitmo =
+  | "Nenhuma classificação"
+  | "Leitura intensa"
+  | "Bom ritmo"
+  | "Ritmo inicial"
+  | "Abaixo da meta";
+
+function calcularClassificacao(): ClassificaRitmo {
   const media = calcularMediaPaginas(calcularTotalPaginas(sessoes), sessoes.length);
 
   if (!media || isNaN(media) || media === 0) {
@@ -60,12 +75,18 @@ function calcularClassificacao(): string{
   }
 }
 
-function verificarMeta(paginas: number, meta: number): string{
-  if (paginas == 0  || paginas == null || paginas == undefined){
+type SituacaoSessao =
+  | "Atingiu a meta"
+  | "Abaixo da meta"
+  | "Nenhuma leitura realizada";
+
+
+function verificarMeta(paginas: number, meta: number): SituacaoSessao {
+  if (paginas == 0 || paginas == null || paginas == undefined) {
     return "Nenhuma leitura realizada";
   }
-  
-  else if (paginas >= meta){
+
+  else if (paginas >= meta) {
     return "Atingiu a meta";
   }
   else {
@@ -73,13 +94,13 @@ function verificarMeta(paginas: number, meta: number): string{
   }
 }
 
-function contarSessoesAtingiramMeta(listadeSessoes: Sessao[], meta: number): number{
+function contarSessoesAtingiramMeta(listadeSessoes: SessaoLeitura[], meta: number): number {
   let contador = 0;
-  if (!listadeSessoes || listadeSessoes.length === 0){
+  if (!listadeSessoes || listadeSessoes.length === 0) {
     return contador;
   }
-  for (let i = 0; i < listadeSessoes.length; i++){
-    if (listadeSessoes[i].paginas >= meta){
+  for (let i = 0; i < listadeSessoes.length; i++) {
+    if (listadeSessoes[i].paginas >= meta) {
       contador++;
     }
   }
@@ -92,50 +113,50 @@ const mediaPaginas = document.getElementById("media-paginas");
 const classificacao = document.getElementById("classificacao");
 const metaSessao = document.getElementById("sessoes-atingiram-meta");
 
-function validarElementosResultados(elemento: HTMLElement | null): elemento is HTMLElement{
-  if (!elemento){
+function validarElementosResultados(elemento: HTMLElement | null): elemento is HTMLElement {
+  if (!elemento) {
     console.error("Elementos não encontrados");
     return false;
   }
   return true;
 }
 
-function criarResultados(): void{
+function criarResultados(): void {
 
   const total = calcularTotalPaginas(sessoes);
   const mediaTotal = calcularMediaPaginas(total, sessoes.length);
   const metaAtingidaSessao = contarSessoesAtingiramMeta(sessoes, metaPorSessao);
 
-  if (validarElementosResultados(totalPaginas)){
+  if (validarElementosResultados(totalPaginas)) {
     totalPaginas.textContent = total.toString();
   }
-  if (validarElementosResultados(mediaPaginas)){
+  if (validarElementosResultados(mediaPaginas)) {
     mediaPaginas.textContent = mediaTotal.toFixed(0);
   }
-  if (validarElementosResultados(classificacao)){
+  if (validarElementosResultados(classificacao)) {
     classificacao.textContent = calcularClassificacao();
   }
-  if (validarElementosResultados(metaSessao)){
+  if (validarElementosResultados(metaSessao)) {
     metaSessao.textContent = `${metaAtingidaSessao}/${sessoes.length}`;
   }
 }
 
 criarResultados();
 
-function criarCardsSessoes(listadeSessoes: Sessao[]){
+function criarCardsSessoes(listadeSessoes: SessaoLeitura[]) {
   if (!containerCards) return;
-  
+
   containerCards.replaceChildren();
 
-  if(!listadeSessoes || listadeSessoes.length === 0){
-    
+  if (!listadeSessoes || listadeSessoes.length === 0) {
+
     let semResultado = document.createElement("p");
     semResultado.className = "col-span-full text-slate-500 text-center";
     semResultado.textContent = "Nenhuma sessão registrada";
     containerCards.appendChild(semResultado);
     return;
   }
-  
+
   listadeSessoes.forEach(sessao => {
 
     const article = document.createElement("article");
@@ -167,10 +188,13 @@ function criarCardsSessoes(listadeSessoes: Sessao[]){
 }
 
 criarCardsSessoes(sessoes);
+const total = calcularTotalPaginas(sessoes);
+const faltantes = calcularPaginasFaltantes(total, metaGeral);
 
 console.group('Saída das funções');
 console.log(`Total de páginas lidas: ${calcularTotalPaginas(sessoes)}`);
 console.log(`Média de páginas lidas: ${calcularMediaPaginas(calcularTotalPaginas(sessoes), sessoes.length).toFixed(0)}`);
-console.log(`Classificação: ${calcularClassificacao()}`); 
+console.log(`Classificação: ${calcularClassificacao()}`);
 console.log(`Sessões que atingiram a meta: ${contarSessoesAtingiramMeta(sessoes, metaPorSessao)}/${sessoes.length}`);
+console.log(`Faltam ${faltantes} páginas para a meta geral.`);
 console.groupEnd();
