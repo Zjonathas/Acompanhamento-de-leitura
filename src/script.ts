@@ -137,14 +137,32 @@ function criarCardsSessoes(listadeSessoes: Sessao[]){
   }
   
   listadeSessoes.forEach(sessao => {
-    const cardHTML =
-    `<article class="bg-white rounded-md border border-slate-200 shadow-sm p-5 hover:shadow-md hover:-translate-y-1 transition-all duration-200">
-      <h3 class="text-xl font-bold border-b border-primaria pb-2 mb-4">Sessão ${sessao.id}</h3>
-      <p>Data: ${sessao.data}</p>
-      <p>Páginas lidas: <span class="font-semibold text-xl text-primaria">${sessao.paginas}</span></p>
-      <p>Status: <span class="font-semibold text-primaria">${verificarMeta(sessao.paginas, metaPorSessao)}</span></p>
-    </article>`;
-    containerCards.innerHTML += cardHTML;
+
+    const article = document.createElement("article");
+    article.className = "bg-white rounded-md border border-slate-200 shadow-sm p-5 hover:shadow-md hover:-translate-y-1 transition-all duration-200";
+
+    const titulo = document.createElement("h3");
+    titulo.className = "text-xl font-bold border-b border-primaria pb-2 mb-4";
+    titulo.textContent= `Sessão ${sessao.id}`;
+
+    const data = document.createElement("p");
+    data.textContent = `Data: ${sessao.data}`;
+
+    const paginasLidas = document.createElement("p");
+
+    const spanPaginas = document.createElement("span");
+    spanPaginas.className = "font-semibold text-xl text-primaria";
+    sessao.paginas.toString();
+    paginasLidas.append("Páginas lidas: ", spanPaginas);
+
+    const status = document.createElement("p");
+    const spanStatus = document.createElement("span");
+    spanStatus.className = "font-semibold text-primaria";
+    spanStatus.textContent = verificarMeta(sessao.paginas, metaPorSessao);
+    status.append("Status: ", spanStatus);
+
+    article.append(titulo, data, paginasLidas, status);
+    containerCards.appendChild(article);
   });
 }
 
