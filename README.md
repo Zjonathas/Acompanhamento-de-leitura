@@ -1,35 +1,125 @@
 # Acompanhamento de Leitura
 
-Calcula o total de páginas, a média por sessão, quantas sessões alcançaram a meta e uma classificação como Leitura intensa, Bom ritmo ou Ritmo inicial.
+Aplicação web desenvolvida para monitorar o progresso de sessões de leitura do desafio *Dom Quixote*. Calcula o total de páginas lidas, a média por sessão, quantas sessões atingiram a meta de referência (30 páginas), a classificação do ritmo de leitura e permite cadastrar novas sessões com validação, persistência em `localStorage` e feedbacks acessíveis.
 
 ---
 
-## Tabelas de Saídas Lógicas das Condicionais
+## Funcionalidades
 
-### 1. Condicionais do Projeto (`src/script.js`)
+- **Painel de acompanhamento (`src/index.html`):**
+  - Apresentação do desafio, meta de referência (30 páginas por sessão) e benefícios da leitura diária.
+  - Renderização dinâmica dos cards de cada sessão com data, páginas lidas, status da meta e observação opcional.
+  - Cálculo automático dos indicadores de desempenho final: **Total lido**, **Média de páginas**, **Classificação** e **Metas atingidas**.
+- **Cadastro de novas sessões (`src/cadastro.html`):**
+  - Formulário para registrar data, quantidade de páginas lidas e observação opcional.
+  - Validação completa via `validarNovaSessao()` rejeitando campos vazios, valores não numéricos (`NaN`), números menores ou iguais a zero (`<= 0`) e números não inteiros.
+  - Persistência das sessões no navegador com `localStorage` (chave `sessoes-leitura`), mantendo os dados sincronizados entre `cadastro.html` e `index.html`.
+  - **Acessibilidade:** feedbacks em região viva (`aria-live="polite"` / `aria-live="assertive"` com `role="status"` / `role="alert"` e `aria-atomic="true"`), marcação de campos inválidos com `aria-invalid="true"` e redirecionamento automático de foco.
 
-Abaixo estão detalhadas todas as saídas lógicas geradas pelas estruturas condicionais (`if`, `else if`, `else`) implementadas no código da aplicação.
+---
 
-#### A. Validação de Dados — `calcularTotalPaginas()`
+## Tecnologias Utilizadas
 
-A função avalia o estado do array `paginasLidas` utilizando o operador lógico de disjunção (`||` - OU) e igualdade estrita (`===`):
+- **HTML5** semântico e acessível
+- **Tailwind CSS v4** (`@tailwindcss/cli`)
+- **TypeScript** (`strict: true`, compilado para ES2022)
+- **LocalStorage API** para persistência no cliente
+- **Docker & Docker Compose** (com Nginx para servir a aplicação localmente)
 
-**Expressão no código:**
-```javascript
-if (paginasLidas === undefined || paginasLidas === null || paginasLidas.length === 0)
+---
+
+## Estrutura do Projeto
+
+```text
+├── src/
+│   ├── index.html       # Página principal (sobre, cards das sessões e desempenho final)
+│   ├── cadastro.html    # Página com formulário acessível de cadastro de sessões
+│   ├── script.ts        # Lógica de domínio, validação, DOM, acessibilidade e localStorage
+│   ├── input.css        # Configuração de tema e diretivas do Tailwind CSS v4
+│   └── output.css       # CSS compilado pelo Tailwind
+├── dist/
+│   └── script.js        # JavaScript compilado a partir de src/script.ts (ignorado no Git)
+├── package.json         # Scripts de build, dev e checagem de tipos
+├── tsconfig.json        # Configuração do compilador TypeScript
+├── Dockerfile           # Imagem de desenvolvimento
+└── compose.yaml         # Orquestração dos serviços dev + web (Nginx na porta 8080)
 ```
 
-| Cenário de Entrada (`paginasLidas`) | `paginasLidas === undefined` | `paginasLidas === null` | `paginasLidas.length === 0` | Avaliação Geral (`\|\|`) | Saída / Retorno Lógico |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| `undefined` | `true` | *(curto-circuito)* | *(curto-circuito)* | **`true`** | `console.log("Nenhuma página registrada")` (retorna `undefined`) |
-| `null` | `false` | `true` | *(curto-circuito)* | **`true`** | `console.log("Nenhuma página registrada")` (retorna `undefined`) |
-| `[]` *(array vazio)* | `false` | `false` | `true` | **`true`** | `console.log("Nenhuma página registrada")` (retorna `undefined`) |
-| `[10, 20, 30]` *(com valores)* | `false` | `false` | `false` | **`false`** | Cai no `else`: itera com `forEach` e retorna a soma numérica (`soma`) |
+---
 
+## Como Executar
+
+### 1. Executando localmente (Node.js)
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Scripts disponíveis no `package.json`:
+
+| Comando | Descrição |
+| :--- | :--- |
+| `npm run dev` | Executa em paralelo o watch do Tailwind CSS (`dev:css`) e do TypeScript (`dev:ts`). |
+| `npm run dev:css` | Observa `src/input.css` e gera `src/output.css` continuamente. |
+| `npm run dev:ts` | Compila `src/script.ts` para `dist/script.js` em modo watch. |
+| `npm run build` | Gera o CSS minificado e compila o TypeScript para produção. |
+| `npm run check` | Verifica apenas a tipagem do TypeScript (`tsc --noEmit`). |
+
+Após compilar (`npm run build` ou `npm run dev`), abra `src/index.html` com um servidor local (ex.: Live Server) ou utilize o Docker Compose abaixo.
+
+### 2. Executando com Docker Compose
+
+```bash
+docker compose up --build
+```
+
+Acesse a aplicação em `http://localhost:8080`.
 
 ---
 
-#### B. Classificação de Desempenho — `calcularClassificacao()`
+## Modelagem de Dados (`src/script.ts`)
+
+```ts
+interface SessaoLeitura {
+  readonly id: number;
+  data: string;
+  paginas: number;
+  observacao?: string;
+}
+```
+
+Tipos auxiliares utilizados no projeto:
+
+- `ClassificaRitmo`: `"Nenhuma classificação" | "Leitura intensa" | "Bom ritmo" | "Ritmo inicial" | "Abaixo da meta"`
+- `SituacaoSessao`: `"Atingiu a meta" | "Abaixo da meta" | "Nenhuma leitura realizada"`
+- `ResultadoValidacao`: união discriminada que retorna `{ valido: true; paginasNumero: number }` ou `{ valido: false; mensagem: string; campo?: "data" | "paginas" }`
+- `TipoFeedback`: `"erro" | "sucesso"`
+
+---
+
+## Tabelas de Saídas Lógicas das Condicionais (`src/script.ts`)
+
+Abaixo estão detalhadas as saídas lógicas das principais estruturas condicionais (`if`, `else if`, `else`) implementadas na aplicação.
+
+### A. Validação da Lista — `calcularTotalPaginas(listadeSessoes)`
+
+**Expressão no código:**
+```ts
+if (!listadeSessoes || listadeSessoes.length === 0) {
+  return soma; // 0
+}
+```
+
+| Cenário de Entrada (`listadeSessoes`) | `!listadeSessoes` | `listadeSessoes.length === 0` | Avaliação Geral (`\|\|`) | Saída / Retorno Lógico |
+| :--- | :---: | :---: | :---: | :--- |
+| `[]` *(array vazio)* | `false` | `true` | **`true`** | Retorna `0` |
+| `[{ id: 1, ..., paginas: 10 }, { id: 2, ..., paginas: 20 }]` | `false` | `false` | **`false`** | Percorre a lista com `for` e retorna a soma (`30`) |
+
+---
+
+### B. Classificação de Desempenho — `calcularClassificacao()`
 
 Com base na meta de referência `metaPorSessao = 30`:
 - **75% da meta:** `30 * 0.75 = 22.5`
@@ -38,10 +128,33 @@ Com base na meta de referência `metaPorSessao = 30`:
 
 | Estrutura Condicional | Expressão Avaliada | Faixa da Média (`media`) | Condição Booleana | Saída / Retorno Lógico |
 | :--- | :--- | :--- | :---: | :--- |
-| `if` | `media >= metaPorSessao * 0.75` | `media >= 22.5` | `true` | Retorna `"Leitura intensa"` |
-| `else if` | `media >= metaPorSessao * 0.5` | `15.0 <= media < 22.5` | `true` | Retorna `"Bom rítimo"` |
-| `else if` | `media >= metaPorSessao * 0.25` | `7.5 <= media < 15.0` | `true` | Retorna `"Ritmo inicial"` |
-| *(Implícito / Sem correspondência)* | *(Nenhuma das anteriores)* | `media < 7.5` ou `NaN` | `false` (todas) | Retorna `undefined` |
+| `if` | `!media \|\| isNaN(media) \|\| media === 0` | `media === 0` ou `NaN` | `true` | `"Nenhuma classificação"` |
+| `else if` | `media >= metaPorSessao * 0.75` | `media >= 22.5` | `true` | `"Leitura intensa"` |
+| `else if` | `media >= metaPorSessao * 0.5` | `15.0 <= media < 22.5` | `true` | `"Bom ritmo"` |
+| `else if` | `media >= metaPorSessao * 0.25` | `7.5 <= media < 15.0` | `true` | `"Ritmo inicial"` |
+| `else` | *(demais casos válidos)* | `0 < media < 7.5` | `true` | `"Abaixo da meta"` |
+
+---
+
+### C. Situação Individual da Sessão — `verificarMeta(paginas, meta)`
+
+| Estrutura Condicional | Expressão Avaliada | Condição | Saída / Retorno Lógico |
+| :--- | :--- | :--- | :--- |
+| `if` | `paginas == 0 \|\| paginas == null \|\| paginas == undefined` | Nenhuma página lida | `"Nenhuma leitura realizada"` |
+| `else if` | `paginas >= meta` | `paginas >= 30` | `"Atingiu a meta"` |
+| `else` | *(demais valores)* | `0 < paginas < 30` | `"Abaixo da meta"` |
+
+---
+
+### D. Validação do Formulário — `validarNovaSessao(dataTexto, paginasTexto)`
+
+| Regra Verificada | Expressão Avaliada | Exemplo de Entrada Inválida | Retorno (`ResultadoValidacao`) |
+| :--- | :--- | :--- | :--- |
+| Data vazia | `!dataTexto \|\| dataTexto.trim() === ""` | `""` ou `"   "` | `{ valido: false, mensagem: "Informe a data da sessão de leitura.", campo: "data" }` |
+| Páginas vazias | `!paginasTexto \|\| paginasTexto.trim() === ""` | `""` ou `"   "` | `{ valido: false, mensagem: "Informe a quantidade de páginas lidas.", campo: "paginas" }` |
+| Não numérico ou `<= 0` | `Number.isNaN(paginasNumero) \|\| paginasNumero <= 0` | `"0"`, `"-5"`, `"abc"` | `{ valido: false, mensagem: "A quantidade de páginas deve ser maior que zero.", campo: "paginas" }` |
+| Número não inteiro | `!Number.isInteger(paginasNumero)` | `"12.5"` | `{ valido: false, mensagem: "Informe um número inteiro de páginas.", campo: "paginas" }` |
+| Dados válidos | *(todas as validações passaram)* | `data = "2026-12-08"`, `paginas = "30"` | `{ valido: true, paginasNumero: 30 }` |
 
 ---
 
@@ -55,3 +168,11 @@ Com base na meta de referência `metaPorSessao = 30`:
 | Quartenária | `#3730A3` | `--color-quartenaria` |
 | Destaque | `#15D8B3` | `--color-destaque` |
 
+---
+
+## Integrantes
+
+- **Jonathas Emanuel**
+- **André Luís**
+
+Turma de TSI • 2026
