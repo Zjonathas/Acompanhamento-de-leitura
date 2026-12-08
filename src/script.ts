@@ -5,15 +5,33 @@ interface SessaoLeitura {
   observacao?: string;
 }
 
+const CHAVE_STORAGE = "sessoes-leitura";
+
+function carregarSessoes(padrao: SessaoLeitura[]): SessaoLeitura[] {
+  const salvo = localStorage.getItem(CHAVE_STORAGE);
+  if (!salvo) return padrao;
+  try {
+    return JSON.parse(salvo) as SessaoLeitura[];
+  } catch {
+    return padrao;
+  }
+}
+
+function salvarSessoes(lista: SessaoLeitura[]): void {
+  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(lista));
+}
+
 const metaPorSessao = 30;
-let sessoes: SessaoLeitura[] = [
+const sessoesIniciais: SessaoLeitura[] = [
   { id: 1, data: "30/11/2026", paginas: 10 },
   { id: 2, data: "02/12/2026", paginas: 10 },
-  { id: 2, data: "05/12/2026", paginas: 20 },
-  { id: 2, data: "10/12/2026", paginas: 30 },
-  { id: 2, data: "11/12/2026", paginas: 15 },
-  { id: 2, data: "13/12/2026", paginas: 0 },
+  { id: 3, data: "05/12/2026", paginas: 20 },
+  { id: 4, data: "10/12/2026", paginas: 30 },
+  { id: 5, data: "11/12/2026", paginas: 15 },
+  { id: 6, data: "13/12/2026", paginas: 0 },
 ];
+
+let sessoes: SessaoLeitura[] = carregarSessoes(sessoesIniciais);
 
 const metaGeral = metaPorSessao * sessoes.length;
 const paginasLidas = sessoes.map(sessao => sessao.paginas);
@@ -122,6 +140,7 @@ function validarElementosResultados(elemento: HTMLElement | null): elemento is H
 }
 
 function criarResultados(): void {
+  if (!totalPaginas && !mediaPaginas && !classificacao && !metaSessao) return;
 
   const total = calcularTotalPaginas(sessoes);
   const mediaTotal = calcularMediaPaginas(total, sessoes.length);
@@ -173,7 +192,7 @@ function criarCardsSessoes(listadeSessoes: SessaoLeitura[]) {
 
     const spanPaginas = document.createElement("span");
     spanPaginas.className = "font-semibold text-xl text-primaria";
-    sessao.paginas.toString();
+    spanPaginas.textContent = sessao.paginas.toString();
     paginasLidas.append("Páginas lidas: ", spanPaginas);
 
     const status = document.createElement("p");
@@ -183,13 +202,167 @@ function criarCardsSessoes(listadeSessoes: SessaoLeitura[]) {
     status.append("Status: ", spanStatus);
 
     article.append(titulo, data, paginasLidas, status);
+
+    if (sessao.observacao) {
+      const obs = document.createElement("p");
+      obs.className = "text-sm text-slate-600 mt-2";
+      obs.textContent = `Observação: ${sessao.observacao}`;
+      article.append(obs);
+    }
+
     containerCards.appendChild(article);
   });
 }
-
 criarCardsSessoes(sessoes);
 const total = calcularTotalPaginas(sessoes);
 const faltantes = calcularPaginasFaltantes(total, metaGeral);
+
+const formSessao = document.getElementById("form-sessao");
+const inputData = document.getElementById("data");
+const inputPaginas = document.getElementById("paginas");
+const inputObservacao = document.getElementById("observacao");
+const feedbackFormulario = document.getElementById("feedback-formulario");
+
+type ResultadoValidacao =
+  | { valido: true; paginasNumero: number }
+  | { valido: false; mensagem: string; campo?: "data" | "paginas" };
+
+function validarNovaSessao(dataTexto: string, paginasTexto: string): ResultadoValidacao {
+  if (!dataTexto || dataTexto.trim() === "") {
+    return {
+      valido: false,
+      mensagem: "Informe a data da sessão de leitura.",
+      campo: "data",
+    };
+  }
+
+  if (!paginasTexto || paginasTexto.trim() === "") {
+    return {
+      valido: false,
+      mensagem: "Informe a quantidade de páginas lidas.",
+      campo: "paginas",
+    };
+  }
+
+  const paginasNumero = Number(paginasTexto);
+
+  if (Number.isNaN(paginasNumero) || paginasNumero <= 0) {
+    return {
+      valido: false,
+      mensagem: "A quantidade de páginas deve ser maior que zero.",
+      campo: "paginas",
+    };
+  }
+
+  if (!Number.isInteger(paginasNumero)) {
+    return {
+      valido: false,
+      mensagem: "Informe um número inteiro de páginas.",
+      campo: "paginas",
+    };
+  }
+
+  return { valido: true, paginasNumero };
+}
+
+type TipoFeedback = "erro" | "sucesso";
+
+function exibirFeedback(mensagem: string, tipo: TipoFeedback): void {
+  if (!feedbackFormulario) return;
+
+  if (tipo === "erro") {
+    feedbackFormulario.setAttribute("role", "alert");
+    feedbackFormulario.setAttribute("aria-live", "assertive");
+    feedbackFormulario.className = "text-sm font-medium text-red-600 min-h-5";
+  } else {
+    feedbackFormulario.setAttribute("role", "status");
+    feedbackFormulario.setAttribute("aria-live", "polite");
+    feedbackFormulario.className = "text-sm font-medium text-emerald-700 min-h-5";
+  }
+
+  feedbackFormulario.textContent = "";
+  requestAnimationFrame(() => {
+    feedbackFormulario.textContent = mensagem;
+  });
+}
+
+function formatarDataBR(dataIso: string): string {
+  const [ano, mes, dia] = dataIso.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+function gerarProximoId(lista: SessaoLeitura[]): number {
+  if (lista.length === 0) return 1;
+  return Math.max(...lista.map(sessao => sessao.id)) + 1;
+}
+
+function adicionarSessao(dataIso: string, paginas: number, observacaoTexto: string): SessaoLeitura {
+  const observacaoLimpa = observacaoTexto.trim();
+
+  const novaSessao: SessaoLeitura = {
+    id: gerarProximoId(sessoes),
+    data: formatarDataBR(dataIso),
+    paginas,
+    ...(observacaoLimpa !== "" ? { observacao: observacaoLimpa } : {}),
+  };
+
+  sessoes.push(novaSessao);
+  salvarSessoes(sessoes);
+
+  // Re-renderiza cards e indicadores com os dados atualizados
+  criarCardsSessoes(sessoes);
+  criarResultados();
+
+  return novaSessao;
+}
+
+if (
+  formSessao instanceof HTMLFormElement &&
+  inputData instanceof HTMLInputElement &&
+  inputPaginas instanceof HTMLInputElement &&
+  inputObservacao instanceof HTMLTextAreaElement
+) {
+  formSessao.addEventListener("submit", (event: SubmitEvent) => {
+    // 1. Impede o recarregamento padrão da página
+    event.preventDefault();
+
+    // 2. Limpa estados anteriores de erro nos inputs
+    inputData.removeAttribute("aria-invalid");
+    inputPaginas.removeAttribute("aria-invalid");
+
+    // 3. Valida os valores atuais
+    const resultado = validarNovaSessao(inputData.value, inputPaginas.value);
+
+    if (!resultado.valido) {
+      exibirFeedback(resultado.mensagem, "erro");
+
+      // Marca o campo inválido e move o foco para ele
+      if (resultado.campo === "data") {
+        inputData.setAttribute("aria-invalid", "true");
+        inputData.focus();
+      } else if (resultado.campo === "paginas") {
+        inputPaginas.setAttribute("aria-invalid", "true");
+        inputPaginas.focus();
+      }
+      return;
+    }
+
+    // 4. Adiciona a sessão e atualiza a interface
+    const criada = adicionarSessao(
+      inputData.value,
+      resultado.paginasNumero,
+      inputObservacao.value
+    );
+
+    // 5. Reseta o formulário e anuncia o sucesso
+    formSessao.reset();
+    exibirFeedback(
+      `Sessão ${criada.id} adicionada com sucesso (${criada.paginas} páginas em ${criada.data}).`,
+      "sucesso"
+    );
+    inputData.focus();
+  });
+}
 
 console.group('Saída das funções');
 console.log(`Total de páginas lidas: ${calcularTotalPaginas(sessoes)}`);
