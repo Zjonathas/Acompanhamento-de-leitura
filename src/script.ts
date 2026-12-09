@@ -33,8 +33,7 @@ const sessoesIniciais: SessaoLeitura[] = [
 
 let sessoes: SessaoLeitura[] = carregarSessoes(sessoesIniciais);
 
-const metaGeral = metaPorSessao * sessoes.length;
-const paginasLidas = sessoes.map(sessao => sessao.paginas);
+const metaGeral: number = 180;
 
 function calcularPaginasFaltantes(totalLido: number, metaTotal: number): number {
   const diferenca = metaTotal - totalLido;
@@ -130,6 +129,7 @@ const totalPaginas = document.getElementById("total-paginas");
 const mediaPaginas = document.getElementById("media-paginas");
 const classificacao = document.getElementById("classificacao");
 const metaSessao = document.getElementById("sessoes-atingiram-meta");
+const elementometaGeral = document.getElementById("meta-geral");
 
 function validarElementosResultados(elemento: HTMLElement | null): elemento is HTMLElement {
   if (!elemento) {
@@ -140,11 +140,12 @@ function validarElementosResultados(elemento: HTMLElement | null): elemento is H
 }
 
 function criarResultados(): void {
-  if (!totalPaginas && !mediaPaginas && !classificacao && !metaSessao) return;
+  if (!totalPaginas && !mediaPaginas && !classificacao && !metaSessao && !metaGeral) return;
 
   const total = calcularTotalPaginas(sessoes);
   const mediaTotal = calcularMediaPaginas(total, sessoes.length);
   const metaAtingidaSessao = contarSessoesAtingiramMeta(sessoes, metaPorSessao);
+  const faltantes = calcularPaginasFaltantes(total, metaGeral);
 
   if (validarElementosResultados(totalPaginas)) {
     totalPaginas.textContent = total.toString();
@@ -157,6 +158,9 @@ function criarResultados(): void {
   }
   if (validarElementosResultados(metaSessao)) {
     metaSessao.textContent = `${metaAtingidaSessao}/${sessoes.length}`;
+  }
+  if (validarElementosResultados(elementometaGeral)) {
+    elementometaGeral.textContent = faltantes === 0 ? "Meta atingida!" : `Faltam ${faltantes} págs`;
   }
 }
 
