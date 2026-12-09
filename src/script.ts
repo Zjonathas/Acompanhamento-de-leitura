@@ -140,7 +140,7 @@ function validarElementosResultados(elemento: HTMLElement | null): elemento is H
 }
 
 function criarResultados(): void {
-  if (!totalPaginas && !mediaPaginas && !classificacao && !metaSessao && !metaGeral) return;
+  if (!totalPaginas && !mediaPaginas && !classificacao && !metaSessao && !elementometaGeral) return;
 
   const total = calcularTotalPaginas(sessoes);
   const mediaTotal = calcularMediaPaginas(total, sessoes.length);

@@ -7,9 +7,9 @@ Aplicação web desenvolvida para monitorar o progresso de sessões de leitura d
 ## Funcionalidades
 
 - **Painel de acompanhamento (`src/index.html`):**
-  - Apresentação do desafio, meta de referência (30 páginas por sessão) e benefícios da leitura diária.
+  - Apresentação do desafio, meta de referência (30 páginas por sessão), meta geral de referência (180 páginas no total) e benefícios da leitura diária.
   - Renderização dinâmica dos cards de cada sessão com data, páginas lidas, status da meta e observação opcional.
-  - Cálculo automático dos indicadores de desempenho final: **Total lido**, **Média de páginas**, **Classificação** e **Metas atingidas**.
+  - Cálculo automático dos indicadores de desempenho final: **Total lido**, **Média de páginas**, **Classificação**, **Metas atingidas** e **Meta geral** (páginas faltantes).
 - **Cadastro de novas sessões (`src/cadastro.html`):**
   - Formulário para registrar data, quantidade de páginas lidas e observação opcional.
   - Validação completa via `validarNovaSessao()` rejeitando campos vazios, valores não numéricos (`NaN`), números menores ou iguais a zero (`<= 0`) e números não inteiros.
@@ -155,6 +155,20 @@ Com base na meta de referência `metaPorSessao = 30`:
 | Não numérico ou `<= 0` | `Number.isNaN(paginasNumero) \|\| paginasNumero <= 0` | `"0"`, `"-5"`, `"abc"` | `{ valido: false, mensagem: "A quantidade de páginas deve ser maior que zero.", campo: "paginas" }` |
 | Número não inteiro | `!Number.isInteger(paginasNumero)` | `"12.5"` | `{ valido: false, mensagem: "Informe um número inteiro de páginas.", campo: "paginas" }` |
 | Dados válidos | *(todas as validações passaram)* | `data = "2026-12-08"`, `paginas = "30"` | `{ valido: true, paginasNumero: 30 }` |
+
+---
+
+## Tabela de Testes
+
+| | Cenário Testado | Entrada / Ação | Resultado Esperado | Status |
+| :--- | :--- | :--- | :--- | :---: |
+|  | Carga inicial da página (`index.html`) | Acessar com `localStorage` limpo (6 sessões iniciais: 10, 10, 20, 30, 15, 0) | Exibe 6 cards; Total `85`, Média `14`, Classificação `Ritmo inicial`, Metas `1/6` e Meta geral `Faltam 95 págs`. | Aprovado |
+|  | Cadastro de sessão válida com observação | Data `2026-12-14`, Páginas `30`, Observação `"Capítulo 10"` | Salva no `localStorage`, exibe feedback de sucesso, renderiza Sessão 7 com observação, Total sobe para `115` e Meta geral atualiza para `Faltam 65 págs`. | Aprovado |
+|  | Rejeição de páginas `<= 0` | Data válida e Páginas `0` ou `-5` | Bloqueia envio, marca `aria-invalid="true"`, move o foco e exibe erro `"A quantidade de páginas deve ser maior que zero."`. | Aprovado |
+|  | Campos vazios ou decimais | Data vazia, Páginas vazias ou `12.5` | Bloqueia envio com mensagens específicas (`Informe a data...`, `Informe a quantidade...` ou `Informe um número inteiro...`), sem alterar a lista. | Aprovado |
+|  | Conclusão da meta geral (`180` págs) | Registrar sessões até atingir `total >= 180` | Cálculo usa `Math.max(0, 180 - total)`, evitando números negativos, e exibe `"Meta atingida!"`. | Aprovado |
+|  | Estado vazio da coleção | Executar `criarCardsSessoes([])` ou limpar lista em memória | Exibe a mensagem `"Nenhuma sessão registrada"` no container de cards. | Aprovado |
+|  | Acessibilidade, tipagem e Docker | Navegar por `Tab`/`Enter`, rodar `npm run check` e `docker compose up` | Foco visível em links/botões, `tsc --noEmit` passa com 0 erros e aplicação servida na porta `8080`. | Aprovado |
 
 ---
 
