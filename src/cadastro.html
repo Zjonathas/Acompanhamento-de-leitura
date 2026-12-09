@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="output.css">
+    <title>Cadastrar sessão - Acompanhamento de leitura</title>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased flex flex-col min-h-screen">
+    <header class="p-6 text-white bg-primaria drop-shadow-2xl">
+        <div class="max-w-5xl mx-auto">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-2">Acompanhamento de leitura</h1>
+            <p class="text-slate-300">Projeto de monitoramento de progresso literário</p>
+        </div>
+    </header>
+
+    <nav class="bg-quartenaria text-white font-semibold">
+        <div class="max-w-5xl mx-auto gap-6 p-4 flex flex-wrap">
+            <a href="index.html#sobre" class="hover:text-slate-300 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Sobre o desafio</a>
+            <a href="index.html#progresso" class="hover:text-slate-300 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Progresso das sessões</a>
+            <a href="index.html#resultados" class="hover:text-slate-300 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Desempenho final</a>
+            <a href="cadastro.html" aria-current="page" class="text-destaque transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Cadastrar sessão</a>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto w-full p-6 mt-6 flex flex-col gap-12">
+        <section id="cadastro" class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-slate-200 mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-primaria">Cadastrar nova sessão</h2>
+            <p class="mb-6 leading-relaxed text-slate-700">Preencha os dados abaixo para registrar uma nova sessão de leitura.</p>
+
+            <form id="form-sessao" class="space-y-6" novalidate>
+                
+                <div>
+                    <label for="data" class="block text-sm font-semibold text-slate-700 mb-2">Data da sessão</label>
+                    <input type="date" id="data" name="data" required class="w-full rounded-md border border-slate-300 px-4 py-2 text-slate-900 focus:border-primaria focus:ring-2 focus:ring-primaria/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="paginas" class="block text-sm font-semibold text-slate-700 mb-2">Páginas lidas</label>
+                    <input type="number" id="paginas" name="paginas" min="1" step="1" placeholder="Ex: 30" required class="w-full rounded-md border border-slate-300 px-4 py-2 text-slate-900 focus:border-primaria focus:ring-2 focus:ring-primaria/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="observacao" class="block text-sm font-semibold text-slate-700 mb-2">Observação (opcional)</label>
+                    <textarea id="observacao" name="observacao" rows="4" placeholder="Anote observações sobre a sessão de leitura..." class="w-full rounded-md border border-slate-300 px-4 py-2 text-slate-900 focus:border-primaria focus:ring-2 focus:ring-primaria/20 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <button type="submit" class="bg-primaria text-white font-semibold px-6 py-2.5 rounded-md hover:bg-quartenaria transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque">Cadastrar sessão</button>
+                    <a href="index.html" class="text-slate-700 font-semibold px-6 py-2.5 rounded-md border border-slate-300 hover:bg-slate-100 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria">Voltar</a>
+                </div>
+                <p id="feedback-formulario" role="status" aria-live="polite" aria-atomic="true" class="text-sm font-medium min-h-5"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="bg-primaria text-white mt-auto py-6 border-t border-primaria/20">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-300">
+            <div class="text-center sm:text-left">
+                <p><span class="font-semibold text-white">Integrantes:</span> Jonathas Emanuel e André Luís</p>
+                <p class="text-xs text-slate-300 mt-1">Turma de TSI • 2026</p>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="https://github.com/Zjonathas/Acompanhamento-de-leitura" target="_blank" rel="noopener noreferrer" class="hover:text-destaque transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Repositório no GitHub</a>
+                <a href="index.html" class="hover:text-destaque transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Voltar ao início</a>
+            </div>
+        </div>
+    </footer>
+    <script type="module" src="../dist/script.js" defer></script>
+</body>
+
+</html>

@@ -18,9 +18,10 @@
     
     <nav class="bg-quartenaria text-white font-semibold">
         <div class="max-w-5xl mx-auto gap-6 p-4 flex flex-wrap">
-            <a href="#sobre" class="hover:text-slate-300 transition-colors duration-200">Sobre o desafio</a>
-            <a href="#progresso" class="hover:text-slate-300 transition-colors duration-200">Progresso das sessões</a>
-            <a href="#resultados" class="hover:text-slate-300 transition-colors duration-200">Desempenho final</a>
+            <a href="#sobre" class="hover:text-slate-300 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Sobre o desafio</a>
+            <a href="#progresso" class="hover:text-slate-300 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Progresso das sessões</a>
+            <a href="#resultados" class="hover:text-slate-300 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Desempenho final</a>
+            <a href="cadastro.html" class="hover:text-slate-300 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Cadastrar sessão</a>
         </div>
     </nav>
     
@@ -31,6 +32,9 @@
                 avançando pelas páginas deste clássico em seis sessões programadas.</p>
             <div class="bg-slate-50 border-l-4 border-destaque p-4 rounded text-primaria font-medium mb-6">
                 Meta de referência: 30 páginas por sessão
+            </div>
+            <div class="bg-slate-50 border-l-4 border-destaque p-4 rounded text-primaria font-medium mb-6">
+                Meta geral referência: 180 páginas no total
             </div>
 
             <div>
@@ -57,22 +61,26 @@
             <p class="mb-8 text-slate-200 leading-relaxed">
                 Abaixo, apresentamos os indicadores do seu desafio calculados a partir das seis sessões. O <strong>Total lido</strong> representa a soma de todas as páginas. A <strong>Média</strong> revela o seu ritmo de leitura por sessão e a <strong>Classificação</strong> indica se o seu ritmo geral foi "Intenso", "Bom" ou "Inicial", tendo como base a meta de referência.
             </p>
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                <div class="border-t sm:border-t-0 first:border-t-0 pt-4 sm:pt-0 flex flex-col justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div class="pt-0 flex flex-col justify-between min-w-0">
                     <p class="text-sm uppercase tracking-wider mb-1">Total lido:</p>
-                    <p id="total-paginas" class="text-3xl font-bold text-destaque mt-2">...</p>
+                    <p id="total-paginas" class="text-2xl xl:text-3xl font-bold text-destaque mt-2 break-words">...</p>
                 </div>
-                <div class="border-t sm:border-t-0 sm:border-l pt-4 sm:pt-0 sm:pl-6 border-white/20 flex flex-col justify-between">
+                <div class="border-t sm:border-t-0 sm:border-l pt-4 sm:pt-0 sm:pl-5 lg:border-l lg:pl-5 border-white/20 flex flex-col justify-between min-w-0">
                     <p class="text-sm uppercase tracking-wider mb-1">Média de páginas lidas:</p>
-                    <p id="media-paginas" class="text-3xl font-bold text-destaque mt-2">...</p>
+                    <p id="media-paginas" class="text-2xl xl:text-3xl font-bold text-destaque mt-2 break-words">...</p>
                 </div>
-                <div class="border-t sm:border-t-0 sm:border-l pt-4 sm:pt-0 sm:pl-6 border-white/20 flex flex-col justify-between">
+                <div class="border-t lg:border-t-0 lg:border-l pt-4 lg:pt-0 lg:pl-5 border-white/20 flex flex-col justify-between min-w-0">
                     <p class="text-sm uppercase tracking-wider mb-1">Classificação:</p>
-                    <p id="classificacao" class="text-3xl font-bold text-destaque mt-2">...</p>
+                    <p id="classificacao" class="text-2xl xl:text-3xl font-bold text-destaque mt-2 break-words">...</p>
                 </div>
-                <div class="border-t sm:border-t-0 sm:border-l pt-4 sm:pt-0 sm:pl-6 border-white/20 flex flex-col justify-between">
+                <div class="border-t sm:border-l lg:border-t-0 pt-4 sm:pl-5 lg:pt-0 lg:pl-5 border-white/20 flex flex-col justify-between min-w-0">
                     <p class="text-sm uppercase tracking-wider mb-1">Metas atingidas:</p>
-                    <p id="sessoes-atingiram-meta" class="text-3xl font-bold text-destaque mt-2">...</p>
+                    <p id="sessoes-atingiram-meta" class="text-2xl xl:text-3xl font-bold text-destaque mt-2 break-words">...</p>
+                </div>
+                <div class="border-t sm:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l pt-4 lg:pt-0 lg:pl-5 border-white/20 flex flex-col justify-between min-w-0">
+                    <p class="text-sm uppercase tracking-wider mb-1">Meta geral:</p>
+                    <p id="meta-geral" class="text-2xl xl:text-3xl font-bold text-destaque mt-2 break-words">...</p>
                 </div>
             </div>
         </section>
@@ -86,12 +94,12 @@
                 <p class="text-xs text-slate-300 mt-1">Turma de TSI • 2026</p>
             </div>
             <div class="flex items-center gap-6">
-                <a href="https://github.com/Zjonathas/Acompanhamento-de-leitura" target="_blank" rel="noopener noreferrer" class="hover:text-destaque transition-colors duration-200">Repositório no GitHub</a>
-                <a href="#sobre" class="hover:text-destaque transition-colors duration-200">Voltar ao início</a>
+                <a href="https://github.com/Zjonathas/Acompanhamento-de-leitura" target="_blank" rel="noopener noreferrer" class="hover:text-destaque transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Repositório no GitHub</a>
+                <a href="#sobre" class="hover:text-destaque transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque rounded-sm">Voltar ao início</a>
             </div>
         </div>
     </footer>
-    <script src="../dist/script.js" defer></script>
+    <script type="module" src="../dist/script.js" defer></script>
 </body>
 
 </html>
